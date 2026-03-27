@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎽 티셔츠 수합</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #F7FAFC; min-height: 100vh; }
+    .header { background: #2B6CB0; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { font-size: 20px; font-weight: 700; }
+    .header p { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+    .tab-btns { display: flex; gap: 8px; }
+    .tab-btn { padding: 6px 14px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .tab-btn.active { background: #fff; color: #2B6CB0; }
+    .tab-btn.inactive { background: rgba(255,255,255,0.2); color: #fff; }
+    .save-msg { font-size: 11px; background: rgba(255,255,255,0.2); border-radius: 6px; padding: 2px 8px; margin-top: 4px; text-align: right; }
+    .container { max-width: 700px; margin: 0 auto; padding: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .card-title { font-weight: 700; color: #2D3748; margin-bottom: 12px; }
+    .grade-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .grade-label { width: 40px; font-weight: 600; color: #4A5568; font-size: 14px; }
+    .cls-btn { padding: 5px 14px; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 13px; position: relative; transition: all 0.15s; }
+    .cls-btn.active { border: 2px solid #2B6CB0; background: #EBF8FF; color: #2B6CB0; font-weight: 700; }
+    .cls-btn.inactive { border: 2px solid #E2E8F0; background: #F7FAFC; color: #4A5568; }
+    .dot { position: absolute; top: 2px; right: 3px; width: 6px; height: 6px; border-radius: 50%; border: 1px solid #ccc; }
+    .section-title { font-weight: 600; color: #4A5568; font-size: 14px; margin-bottom: 8px; }
+    .color-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .color-btn { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-size: 12px; transition: all 0.15s; }
+    .color-btn.active { border: 2px solid #2B6CB0; background: #EBF8FF; font-weight: 700; color: #2D3748; }
+    .color-btn.inactive { border: 2px solid #E2E8F0; background: #fff; font-weight: 400; color: #2D3748; }
+    .color-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #ccc; flex-shrink: 0; }
+    input[type=number] { padding: 8px 12px; border-radius: 8px; border: 1.5px solid #CBD5E0; font-size: 14px; width: 160px; outline: none; }
+    .size-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+    .size-row { display: flex; align-items: center; gap: 8px; background: #F7FAFC; border-radius: 8px; padding: 6px 10px; }
+    .num-label { min-width: 28px; font-weight: 600; color: #2B6CB0; font-size: 13px; }
+    select { flex: 1; padding: 4px 6px; border-radius: 6px; font-size: 13px; outline: none; }
+    select.filled { border: 1.5px solid #68D391; background: #F0FFF4; }
+    select.empty { border: 1.5px solid #CBD5E0; background: #fff; }
+    .stat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stat-chip { background: #EBF8FF; border-radius: 8px; padding: 6px 14px; text-align: center; border: 1.5px solid #BEE3F8; }
+    .stat-chip .s-label { font-size: 12px; color: #4A5568; }
+    .stat-chip .s-count { font-size: 20px; font-weight: 700; color: #2B6CB0; }
+    .empty-msg { color: #A0AEC0; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { padding: 8px 10px; background: #EBF8FF; text-align: center; }
+    th:first-child { text-align: left; }
+    td { padding: 8px 10px; border-bottom: 1px solid #EDF2F7; text-align: center; cursor: pointer; }
+    td:first-child { text-align: left; font-weight: 600; color: #2B6CB0; }
+    tr:hover td { background: #F7FAFC; }
+    .badge { border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+    .badge.green { background: #C6F6D5; color: #276749; }
+    .badge.yellow { background: #FEFCBF; color: #744210; }
+    .badge.red { background: #FED7D7; color: #9B2C2C; }
+    .all-size-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .all-chip { border-radius: 10px; padding: 10px 16px; text-align: center; min-width: 60px; }
+    .all-chip.has { background: #EBF8FF; border: 1.5px solid #BEE3F8; }
+    .all-chip.none { background: #F7FAFC; border: 1.5px solid #E2E8F0; }
+    .all-chip .s-label { font-size: 12px; color: #718096; margin-bottom: 2px; }
+    .all-chip .s-count { font-size: 22px; font-weight: 700; }
+    .all-chip.has .s-count { color: #2B6CB0; }
+    .all-chip.none .s-count { color: #CBD5E0; }
+    .total-txt { margin-top: 12px; font-size: 13px; color: #718096; }
+    .loading { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; gap: 12px; }
+    .spinner { width: 36px; height: 36px; border: 4px solid #BEE3F8; border-top: 4px solid #2B6CB0; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div id="loading" class="loading">
+  <div class="spinner"></div>
+  <div style="color:#718096">데이터 불러오는 중...</div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="header">
+    <div>
+      <h1>🎽 티셔츠 수합</h1>
+      <p>반별 색상 · 사이즈 입력 · 실시간 공유</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+      <div class="tab-btns">
+        <button class="tab-btn active" onclick="switchTab('input')">입력</button>
+        <button class="tab-btn inactive" onclick="switchTab('stats')">전체통계</button>
+      </div>
+      <div id="saveMsg" class="save-msg" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 입력 탭 -->
+    <div id="tab-input">
+      <div class="card">
+        <div class="card-title">학년 · 반 선택</div>
+        <div id="gradeSelector"></div>
+      </div>
+      <div class="card" id="classCard">
+        <div class="card-title" id="classTitle"></div>
+        <div style="margin-bottom:14px">
+          <div class="section-title">티셔츠 색상</div>
+          <div class="color-grid" id="colorGrid"></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div class="section-title">학생 수</div>
+          <input type="number" id="studentCountInput" min="1" max="50" placeholder="학생 수 입력 (예: 25)" oninput="onStudentCountChange(this.value)" />
+        </div>
+        <div id="sizeSection" style="display:none">
+          <div class="section-title" id="sizeSectionTitle"></div>
+          <div class="size-grid" id="sizeGrid"></div>
+        </div>
+      </div>
+      <div class="card" id="statsCard" style="display:none">
+        <div class="card-title" id="statsCardTitle"></div>
+        <div class="stat-chips" id="statChips"></div>
+      </div>
+    </div>
+
+    <!-- 전체통계 탭 -->
+    <div id="tab-stats" style="display:none">
+      <div class="card">
+        <div class="card-title">반별 현황</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>반</th><th>색상</th><th>학생수</th><th>입력완료</th></tr></thead>
+            <tbody id="classTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">전체 사이즈 합계</div>
+        <div class="all-size-grid" id="allSizeGrid"></div>
+        <div class="total-txt">총 입력: <b id="totalCount" style="color:#2D3748">0</b>명</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDfDR7TCk2iFPfWrXgvDoGL5kkxY9nOp1k",
+    authDomain: "sports-day-t-shirts.firebaseapp.com",
+    projectId: "sports-day-t-shirts",
+    storageBucket: "sports-day-t-shirts.firebasestorage.app",
+    messagingSenderId: "425395378182",
+    appId: "1:425395378182:web:95f88fd9f629bbce4e8b87"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const REF = doc(db, "tshirt", "allData");
+
+  const GRADES = [1,2,3,4,5,6];
+  const CLASS_COUNT = {1:2,2:2,3:2,4:3,5:3,6:3};
+  const COLORS = ["화이트","오쿠그레이","레드","네이비","블랙","아이보리","애쉬","실버그레이","라이트퍼플","퍼플","데님","차콜","라이트블루","터코이즈","재팬블루","로얄블루","아이스그린","그린","올리브","라이트핑크","핑크","핫핑크","라이트옐로우","데이지","오렌지","버건디","인디고","아미그린","라이트베이지"];
+  const COLOR_MAP = {"화이트":"#FFFFFF","오쿠그레이":"#A0A0A0","레드":"#E53E3E","네이비":"#1A365D","블랙":"#1A202C","아이보리":"#FFFFF0","애쉬":"#B2BEB5","실버그레이":"#C0C0C0","라이트퍼플":"#D6BCFA","퍼플":"#805AD5","데님":"#1560BD","차콜":"#36454F","라이트블루":"#90CDF4","터코이즈":"#00B5D8","재팬블루":"#264E99","로얄블루":"#4169E1","아이스그린":"#C6F6D5","그린":"#276749","올리브":"#6B7280","라이트핑크":"#FED7E2","핑크":"#F687B3","핫핑크":"#ED64A6","라이트옐로우":"#FEFCBF","데이지":"#F6E05E","오렌지":"#ED8936","버건디":"#702459","인디고":"#3730A3","아미그린":"#4A5568","라이트베이지":"#FAF0E6"};
+  const SIZES = ["110","120","130","140","150","160","XS","S","M","L","XL","XXL","XXXL","4XL"];
+
+  let classData = {};
+  let selected = {grade:1, cls:1};
+  let currentTab = "input";
+
+  const ck = (g,c) => `${g}-${c}`;
+  const cur = () => classData[ck(selected.grade, selected.cls)] || {color:"", studentCount:"", sizes:{}};
+
+  // Firestore 실시간 동기화
+  onSnapshot(REF, snap => {
+    if (snap.exists()) classData = snap.data();
+    else classData = {};
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    renderAll();
+  });
+
+  async function save() {
+    try {
+      await setDoc(REF, classData);
+      showSaveMsg("저장됨 ✓");
+    } catch(e) {
+      showSaveMsg("저장 실패 ✗");
+    }
+  }
+
+  function showSaveMsg(msg) {
+    const el = document.getElementById("saveMsg");
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => el.style.display = "none", 2000);
+  }
+
+  function updateClass(patch) {
+    const k = ck(selected.grade, selected.cls);
+    classData[k] = {...(classData[k]||{color:"",studentCount:"",sizes:{}}), ...patch};
+    renderAll();
+    save();
+  }
+
+  // 탭 전환
+  window.switchTab = (tab) => {
+    currentTab = tab;
+    document.getElementById("tab-input").style.display = tab==="input"?"block":"none";
+    document.getElementById("tab-stats").style.display = tab==="stats"?"block":"none";
+    document.querySelectorAll(".tab-btn").forEach((b,i) => {
+      b.className = "tab-btn " + (["input","stats"][i]===tab?"active":"inactive");
+    });
+    if (tab==="stats") renderStats();
+  };
+
+  window.onStudentCountChange = (val) => {
+    const n = parseInt(val);
+    if (val===""||( n>=1 && n<=50)) {
+      const sizes = {...(cur().sizes||{})};
+      if (!isNaN(n)) Object.keys(sizes).forEach(k=>{ if(parseInt(k)>n) delete sizes[k]; });
+      updateClass({studentCount:val, sizes: isNaN(n)?cur().sizes:sizes});
+    }
+  };
+
+  window.selectClass = (g,c) => {
+    selected = {grade:g, cls:c};
+    renderAll();
+  };
+
+  window.selectColor = (col) => {
+    updateClass({color: col});
+  };
+
+  window.setSize = (num, size) => {
+    const sizes = {...(cur().sizes||{}), [num]: size};
+    updateClass({sizes});
+  };
+
+  function renderAll() {
+    renderGradeSelector();
+    renderClassCard();
+    if (currentTab==="stats") renderStats();
+  }
+
+  function renderGradeSelector() {
+    const el = document.getElementById("gradeSelector");
+    el.innerHTML = GRADES.map(g => `
+      <div class="grade-row">
+        <span class="grade-label">${g}학년</span>
+        ${Array.from({length:CLASS_COUNT[g]},(_,i)=>i+1).map(c => {
+          const cd = classData[ck(g,c)]||{};
+          const isActive = selected.grade===g && selected.cls===c;
+          const dotStyle = cd.color ? `<span class="dot" style="background:${COLOR_MAP[cd.color]||'#888'}"></span>` : "";
+          return `<button class="cls-btn ${isActive?'active':'inactive'}" onclick="selectClass(${g},${c})">${c}반${dotStyle}</button>`;
+        }).join("")}
+      </div>
+    `).join("");
+  }
+
+  function renderClassCard() {
+    const c = cur();
+    document.getElementById("classTitle").textContent = `${selected.grade}학년 ${selected.cls}반`;
+
+    // 색상
+    document.getElementById("colorGrid").innerHTML = COLORS.map(col => `
+      <button class="color-btn ${c.color===col?'active':'inactive'}" onclick="selectColor('${col}')">
+        <span class="color-dot" style="background:${COLOR_MAP[col]||'#ccc'}"></span>${col}
+      </button>
+    `).join("");
+
+    // 학생수
+    document.getElementById("studentCountInput").value = c.studentCount||"";
+
+    // 사이즈
+    const n = parseInt(c.studentCount)||0;
+    const sizeSection = document.getElementById("sizeSection");
+    if (n>0) {
+      sizeSection.style.display = "block";
+      const filled = Object.values(c.sizes||{}).filter(Boolean).length;
+      document.getElementById("sizeSectionTitle").innerHTML = `번호별 사이즈 <span style="font-weight:400;color:#718096;font-size:12px">(${filled}/${n} 입력됨)</span>`;
+      document.getElementById("sizeGrid").innerHTML = Array.from({length:n},(_,i)=>i+1).map(num => `
+        <div class="size-row">
+          <span class="num-label">${num}번</span>
+          <select class="${(c.sizes||{})[num]?'filled':'empty'}" onchange="setSize(${num},this.value)">
+            <option value="">-선택-</option>
+            ${SIZES.map(s=>`<option value="${s}" ${(c.sizes||{})[num]===s?'selected':''}>${s}</option>`).join("")}
+          </select>
+        </div>
+      `).join("");
+    } else {
+      sizeSection.style.display = "none";
+    }
+
+    // 반별 실시간 통계
+    const statsCard = document.getElementById("statsCard");
+    if (n>0) {
+      statsCard.style.display = "block";
+      const colorTxt = c.color ? `<span style="font-size:12px;color:#718096;margin-left:8px">(${c.color} <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLOR_MAP[c.color]};border:1px solid #ccc;vertical-align:middle"></span>)</span>` : "";
+      document.getElementById("statsCardTitle").innerHTML = `${selected.grade}학년 ${selected.cls}반 사이즈 현황${colorTxt}`;
+      const stats = {};
+      SIZES.forEach(s=>stats[s]=0);
+      Object.values(c.sizes||{}).forEach(s=>{ if(s) stats[s]=(stats[s]||0)+1; });
+      const chips = SIZES.filter(s=>stats[s]>0).map(s=>`
+        <div class="stat-chip"><div class="s-label">${s}</div><div class="s-count">${stats[s]}</div></div>
+      `).join("");
+      document.getElementById("statChips").innerHTML = chips || '<span class="empty-msg">아직 입력된 사이즈가 없어요</span>';
+    } else {
+      statsCard.style.display = "none";
+    }
+  }
+
+  function renderStats() {
+    // 반별 테이블
+    document.getElementById("classTableBody").innerHTML = GRADES.flatMap(g =>
+      Array.from({length:CLASS_COUNT[g]},(_,i)=>i+1).map(c => {
+        const cd = classData[ck(g,c)]||{};
+        const total = parseInt(cd.studentCount)||0;
+        const filled = Object.values(cd.sizes||{}).filter(Boolean).length;
+        const colorHtml = cd.color
+          ? `<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:12px;height:12px;border-radius:50%;background:${COLOR_MAP[cd.color]||'#ccc'};border:1px solid #ccc;display:inline-block"></span>${cd.color}</span>`
+          : `<span style="color:#A0AEC0">-</span>`;
+        const badge = total===0 ? `<span class="badge red">미입력</span>`
+          : filled===total ? `<span class="badge green">${filled}/${total}</span>`
+          : `<span class="badge yellow">${filled}/${total}</span>`;
+        return `<tr onclick="selectClass(${g},${c});switchTab('input')"><td>${g}학년 ${c}반</td><td>${colorHtml}</td><td>${total||"-"}</td><td>${badge}</td></tr>`;
+      })
+    ).join("");
+
+    // 전체 사이즈 합계
+    const stats = {};
+    SIZES.forEach(s=>stats[s]=0);
+    Object.values(classData).forEach(cd=>{ Object.values(cd.sizes||{}).forEach(s=>{ if(s) stats[s]=(stats[s]||0)+1; }); });
+    document.getElementById("allSizeGrid").innerHTML = SIZES.map(s=>`
+      <div class="all-chip ${stats[s]>0?'has':'none'}">
+        <div class="s-label">${s}</div>
+        <div class="s-count">${stats[s]}</div>
+      </div>
+    `).join("");
+    document.getElementById("totalCount").textContent = Object.values(stats).reduce((a,b)=>a+b,0);
+  }
+</script>
+</body>
+</html>
